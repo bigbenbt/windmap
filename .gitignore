@@ -1,0 +1,12 @@
+# Maven build output
+target/
+
+# Compiled Java classes
+*.class
+
+# IDE / editor
+.idea/
+*.swp
+
+# OS
+.DS_Store
