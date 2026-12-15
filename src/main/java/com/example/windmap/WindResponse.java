@@ -4,14 +4,19 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The top-level envelope for GET /api/wind: metadata plus the list of cells.
- * This IS a DTO (it wraps + adds response metadata), and the shape is identical
- * in 1a (one cell) and 1b (the full grid) -- the frontend never needs to know
- * how many cells are inside.
+ * The top-level envelope for GET /api/wind.
+ *
+ * Changed in 1b per your decisions:
+ *   - DROPPED cellCount (it was always cells.size() - redundant).
+ *   - ADDED grid: the bounding box + spacing descriptor, so the frontend can
+ *     place/interpolate cells without re-deriving the lattice.
+ *
+ * cells stays a flat list with explicit lat/lon (our "option A"): robust and
+ * self-describing; grid supplies the geometry for smooth interpolation.
  */
 public record WindResponse(
     String source,
     Instant updatedAt,
-    int cellCount,
+    WindGrid grid,
     List<WindCell> cells
 ) {}
