@@ -1,4 +1,6 @@
-package com.example.windmap;
+package com.example.windmap.repository;
+
+import com.example.windmap.model.WindCell;
 
 import java.sql.Timestamp;
 import java.util.List;

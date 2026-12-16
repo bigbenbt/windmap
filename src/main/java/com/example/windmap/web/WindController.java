@@ -1,4 +1,7 @@
-package com.example.windmap;
+package com.example.windmap.web;
+
+import com.example.windmap.model.WindResponse;
+import com.example.windmap.service.WindService;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

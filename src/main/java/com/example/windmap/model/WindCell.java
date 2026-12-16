@@ -1,4 +1,4 @@
-package com.example.windmap;
+package com.example.windmap.model;
 
 import java.time.Instant;
 

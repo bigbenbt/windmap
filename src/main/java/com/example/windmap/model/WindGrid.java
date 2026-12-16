@@ -1,4 +1,4 @@
-package com.example.windmap;
+package com.example.windmap.model;
 
 /**
  * The grid descriptor carried in the WindResponse envelope: the bounding box

@@ -1,4 +1,7 @@
-package com.example.windmap;
+package com.example.windmap.mapper;
+
+import com.example.windmap.model.WindCell;
+import com.example.windmap.nws.NwsForecastResponse;
 
 import java.time.Instant;
 import java.util.ArrayList;

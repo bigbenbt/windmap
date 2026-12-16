@@ -1,4 +1,4 @@
-package com.example.windmap;
+package com.example.windmap.nws;
 
 import java.net.URI;
 import java.net.http.HttpClient;

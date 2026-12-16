@@ -1,4 +1,13 @@
-package com.example.windmap;
+package com.example.windmap.service;
+
+import com.example.windmap.mapper.WindMapper;
+import com.example.windmap.model.WindCell;
+import com.example.windmap.model.WindGrid;
+import com.example.windmap.model.WindResponse;
+import com.example.windmap.nws.NwsForecastResponse;
+import com.example.windmap.nws.NwsPointsResponse;
+import com.example.windmap.nws.WindClient;
+import com.example.windmap.repository.WindRepository;
 
 import java.time.Instant;
 import java.util.List;
