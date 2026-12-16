@@ -11,6 +11,9 @@ import com.example.windmap.repository.WindRepository;
 
 import java.time.Instant;
 import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -32,6 +35,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class WindService {
 
+    private static final Logger log = LoggerFactory.getLogger(WindService.class);
     private final WindClient client;
     private final WindMapper mapper;
     private final WindRepository repository;
@@ -95,9 +99,10 @@ public class WindService {
                         seeded++;
                     }
                 } catch (Exception e) {
+                    log.error(e.getMessage(), e.getStackTrace());
                     skipped++;                           // InvalidPoint or a transient fetch error
                 }
-                pause();
+//                pause();
             }
         }
         long secs = (System.currentTimeMillis() - t0) / 1000;
