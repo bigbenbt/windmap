@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Wind Map</title>
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-weight: 400; font-size: 1.2rem; margin: 1.2rem 0 0.4rem; }
+    canvas { display: block; margin: 0.4rem 0; }
+    #status {
+      color: #555555;
+      font-size: 0.85rem;
+      margin: 0 0 1.2rem;
+      max-width: 900px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Wind Map</h1>
+  <canvas id="map" width="960" height="500"></canvas>
+  <div id="status">loading&hellip;</div>
+  <script src="wind.js"></script>
+</body>
+</html>
