@@ -27,7 +27,7 @@ function drawLand(features, path) {
   ctx.fillStyle = '#000000';
   for (var i = 0; i < features.length; i++) {
     ctx.beginPath();
-    path.feature(features[i]);
+    path(features[i]);
     ctx.fill();
   }
 }
