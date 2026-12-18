@@ -1,4 +1,4 @@
-// Wind Map - Part 2: the continental-US outline (black land on a white ocean)
+// Wind Map - Part 2b: the continental-US outline (black land on a white ocean)
 // with the backend's wind cells drawn as bearing arrows.
 //
 // Land AND arrows are drawn with D3 (d3-geo), loaded from a CDN:
@@ -12,23 +12,27 @@
 //     latitude, which stretches the map east-west at mid-latitudes (~25% too
 //     wide at 45N) and warps high-latitude shapes such as Maine.
 //
-// Design notes (per the Step 2 scope):
-//   - FIXED-size canvas (960x500); dynamic/responsive sizing is a later step.
-//   - markers are BEARING ARROWS (step 2b): a stroke + chevron head pointing
+// Design notes (step 2 scope + 2b):
+//   - DYNAMIC canvas: CSS-capped width with a fixed 960:500 aspect; the
+//     drawing buffer re-fits and everything re-renders on resize.
+//   - markers are BEARING ARROWS (2b): a stroke + chevron head pointing
 //     where the wind blows TO; cells with no usable bearing are skipped.
-//   - data is FETCHED ONCE (no polling / re-fetch).
+//   - data is FETCHED ONCE (no polling / re-fetch); resizing re-renders
+//     from the cache, it does not re-fetch.
 
 var canvas = document.getElementById('map');
 var ctx = canvas.getContext('2d');
-var W = canvas.width;
-var H = canvas.height;
 var statusEl = document.getElementById('status');
+
+// Fetched ONCE; every resize re-renders from this cache (no re-fetch).
+var outline = null;
+var cells = [];
 
 // White ocean first, then trace + fill every outline feature black (the land).
 // `path` is a D3 geoPath bound to ctx - it does the ring-building for us.
 function drawLand(features, path) {
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#000000';
   for (var i = 0; i < features.length; i++) {
     ctx.beginPath();
@@ -85,23 +89,42 @@ function drawWind(cells, projection) {
   return drawn;
 }
 
+// (Re)draw everything from the cached data, re-fitting the projection to the
+// canvas's current size. One projection drives land AND arrows. Returns the
+// number of arrows drawn.
+function render() {
+  if (!outline) return 0;
+  var W = canvas.width, H = canvas.height;
+  var projection = d3.geoAlbers().fitExtent([[0, 0], [W, H]], outline);
+  var path = d3.geoPath(projection, ctx);
+  drawLand(outline.features, path);
+  return drawWind(cells, projection);
+}
+
+// Dynamic sizing: match the drawing buffer to the canvas's CSS box (capped
+// width, fixed 960:500 aspect from the stylesheet), then re-render.
+function resize() {
+  var w = canvas.clientWidth;
+  if (!w) return 0;
+  canvas.width = Math.round(w);
+  canvas.height = Math.round(w * 500 / 960);
+  return render();
+}
+
+var resizeTimer = null;
+window.addEventListener('resize', function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resize, 150);   // debounce the redraw storm
+});
+
 function main() {
   Promise.all([
     fetch('/us-outline.json').then(function (r) { return r.json(); }),
     fetch('/api/wind').then(function (r) { return r.json(); })
   ]).then(function (results) {
-    var outline = results[0];
-    var wind = results[1];
-
-    // Fit an Albers projection to the outline + the canvas, then bind a path
-    // generator to our 2D context. One projection drives land AND arrows.
-    var projection = d3.geoAlbers().fitExtent([[0, 0], [W, H]], outline);
-    var path = d3.geoPath(projection, ctx);
-
-    drawLand(outline.features || [], path);
-    var cells = (wind && wind.cells) || [];
-    var drawn = drawWind(cells, projection);
-
+    outline = results[0];
+    cells = (results[1] && results[1].cells) || [];
+    var drawn = resize();                  // size the buffer, then draw
     statusEl.textContent = cells.length
       ? drawn + ' of ' + cells.length + ' wind cells drawn (fetched once).'
       : 'No wind cells yet - the grid seeds in the background (~2 min). '

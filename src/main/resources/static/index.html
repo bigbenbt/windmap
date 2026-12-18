@@ -14,7 +14,13 @@
       align-items: center;
     }
     h1 { font-weight: 400; font-size: 1.2rem; margin: 1.2rem 0 0.4rem; }
-    canvas { display: block; margin: 0.4rem 0; }
+    canvas {
+      display: block;
+      margin: 0.4rem 0;
+      width: 100%;
+      max-width: 1200px;
+      aspect-ratio: 960 / 500;
+    }
     #status {
       color: #555555;
       font-size: 0.85rem;
@@ -28,7 +34,7 @@
   <h1>Wind Map</h1>
   <canvas id="map" width="960" height="500"></canvas>
   <div id="status">loading&hellip;</div>
-  <!-- D3 (d3-geo) from CDN: traces the GeoJSON land + projects the wind dots -->
+  <!-- D3 (d3-geo) from CDN: traces the GeoJSON land + projects the wind arrows -->
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="wind.js"></script>
 </body>
