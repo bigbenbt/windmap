@@ -3,10 +3,14 @@
 //
 // Land AND dots are drawn with D3 (d3-geo), loaded from a CDN:
 //   - d3.geoPath() traces the GeoJSON geometry for us - no hand-built rings.
-//   - ONE equirectangular projection, fitted to the outline and the canvas,
-//     places both the land and the wind dots, so they stay aligned. (Using a
-//     single projection for both is the key correctness point - a mismatch
-//     would drift the dots off the land.)
+//   - ONE Albers projection (a conic equal-area projection - the classic
+//     choice for US maps), fitted to the outline and the canvas, places both
+//     the land and the wind dots, so they stay aligned. (Using a single
+//     projection for both is the key correctness point - a mismatch would
+//     drift the dots off the land.) An equirectangular projection was tried
+//     first: it draws every degree of longitude at full width at every
+//     latitude, which stretches the map east-west at mid-latitudes (~25% too
+//     wide at 45N) and warps high-latitude shapes such as Maine.
 //
 // Design notes (per the Step 2 scope):
 //   - FIXED-size canvas (960x500); dynamic/responsive sizing is a later step.
@@ -56,9 +60,9 @@ function main() {
     var outline = results[0];
     var wind = results[1];
 
-    // Fit an equirectangular projection to the outline + the canvas, then bind
-    // a path generator to our 2D context. One projection drives land AND dots.
-    var projection = d3.geoEquirectangular().fitExtent([[0, 0], [W, H]], outline);
+    // Fit an Albers projection to the outline + the canvas, then bind a path
+    // generator to our 2D context. One projection drives land AND dots.
+    var projection = d3.geoAlbers().fitExtent([[0, 0], [W, H]], outline);
     var path = d3.geoPath(projection, ctx);
 
     drawLand(outline.features || [], path);
