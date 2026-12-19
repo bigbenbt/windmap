@@ -24,17 +24,62 @@
 //     (onWindMapReady / onWindMapResize) - this layer never fetches.
 //   - trails FADE: each frame dissolves the previous frame toward
 //     transparent instead of clearing it.
+//
+// TINKERING GUIDE: the knobs that change the LOOK live in one block at the
+// top of the IIFE below (COUNT, LIFE_MIN/LIFE_MAX, TIME_SCALE, FADE,
+// DT_MAX, BUCKETS) plus the ink-and-brightness block near the bottom of
+// frame() (color, line width, line cap, alpha floor/ceiling). Everything
+// else is mechanics: how particles move, where they are allowed to live,
+// and how the canvas layers. Change one knob at a time, reload, and watch
+// which part of the picture moved.
 
 (function () {
-  // ---- tunables (one block, per the design) ----
-  var COUNT = 5000;          // particles in flight
-  var LIFE_MIN = 4;          // seconds
+  // ---- look-and-feel knobs (experiment here) ----
+
+  // How many particles are in flight at once: the DENSITY of the picture.
+  // More = a thick, overlapping fur of streaks; fewer = sparse streaks you
+  // can follow individually. 5000 stays smooth at 60fps in Canvas2D; the
+  // engine starts to struggle somewhere around 20-30k, which is the point
+  // where WebGL would earn its keep.
+  var COUNT = 5000;
+
+  // Particle lifetimes in seconds. Each particle is born with a random age
+  // budget between these two and respawns when it expires. Longer = longer
+  // streaks before they restart and less frequent respawning; shorter =
+  // shorter streaks and a flickerier, more restlessly refreshing picture.
+  var LIFE_MIN = 4;
   var LIFE_MAX = 10;
-  var TIME_SCALE = 4;        // exaggeration so the flow reads at a glance
-  var FADE = 0.08;           // per-frame trail dissolve (0 = no trails)
-  var DT_MAX = 0.05;         // clamp dt (tab switches) so particles don't jump
-  var MPH_PER_DEG = 69;      // approx miles per degree of latitude
-  var BUCKETS = 8;           // stroke-style buckets for per-speed alpha
+
+  // How many times faster than reality the wind blows. Real winds here are
+  // ~10-40 mph, which would take MINUTES to cross a state on this map, so
+  // every velocity is multiplied by this before it moves a particle. 1 =
+  // geographic truth (nearly still); 4 = a readable flow; 10+ = a storm.
+  var TIME_SCALE = 4;
+
+  // Trail length. Each frame dissolves the previous frame toward transparent
+  // by this fraction, so a streak's tail dies to near-invisible in roughly
+  // 30-40 frames (~half a second at 60fps). 0 = trails never fade (a
+  // permanent smear of everywhere the flow has been); 0.5+ = tails blink out
+  // almost instantly and you mostly see dots.
+  var FADE = 0.08;
+
+  // Sanity clamp on the frame delta (seconds). Does not change the look in
+  // normal use - it stops a backgrounded tab (where the delta can jump to
+  // whole seconds) from teleporting particles across the map in one frame
+  // and leaving long ugly streaks when you come back.
+  var DT_MAX = 0.05;
+
+  // Geography, not style: ~69 miles per degree of latitude. Used to convert
+  // a wind speed in mph into degrees per second, so fast winds genuinely
+  // outrun slow winds. Changing it rescales every velocity; leave it unless
+  // you mean to.
+  var MPH_PER_DEG = 69;
+
+  // How many distinct stroke styles the speed->brightness encoding is
+  // quantized into. Particles are grouped per bucket so a frame strokes a
+  // handful of paths instead of COUNT individual ones - a performance
+  // encoding. More buckets = finer brightness steps, same visual ceiling.
+  var BUCKETS = 8;
 
   var mapCanvas = null;
   var ctx = null;
@@ -110,6 +155,8 @@
     mask = new Uint8Array(w * h);
     var pool = [];
     for (var p = 0; p < w * h; p++) {
+      // any pixel the land touched counts as land (alpha > 0), so the mask
+      // hugs the coastline exactly as the map draws it - no fudge factor
       if (data[p * 4 + 3] > 0) {
         mask[p] = 1;
         pool.push(p % w, (p / w) | 0);
@@ -195,7 +242,9 @@
     var dt = Math.min((t - lastT) / 1000, DT_MAX);
     lastT = t;
 
-    // dissolve the previous frame toward transparent: the trails
+    // dissolve the previous frame toward transparent by FADE: this single
+    // composite operation IS the trail effect - everything drawn last frame
+    // loses FADE of its opacity, so streaks decay into a tail
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0, 0, 0, ' + FADE + ')';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -229,13 +278,21 @@
       var nx = projection([lon[i], lat[i]]);
       if (!nx) { respawn(i); continue; }
       if (isNaN(prevX[i])) { prevX[i] = nx[0]; prevY[i] = nx[1]; continue; }
-      // a segment longer than ~40px in one frame is a jump, not flow
+      // a segment longer than 40px in one frame is a jump, not flow (a
+      // respawn, a delta spike) - we drop the segment instead of painting a
+      // stray long streak. 1600 = 40 * 40. If TIME_SCALE is cranked very
+      // high and legitimate motion starts vanishing, raise this ceiling.
       var dx = nx[0] - prevX[i], dy = nx[1] - prevY[i];
       if (dx * dx + dy * dy > 1600) {
         prevX[i] = nx[0];
         prevY[i] = nx[1];
         continue;
       }
+      // where the streak's LOOK is decided: mag is this particle's wind
+      // speed in mph; s squashes it onto 0..1 with 40 mph as the ceiling (a
+      // 60 mph wind ties with a 40 mph one for brightness - raise the
+      // ceiling to spread the range back out); s then picks the stroke
+      // style: brighter bucket = faster wind.
       var mag = Math.sqrt(v.east * v.east + v.north * v.north);
       var s = Math.max(0, Math.min(mag, 40)) / 40;
       var bkt = Math.min(BUCKETS - 1, Math.round(s * (BUCKETS - 1)));
@@ -245,6 +302,15 @@
       prevY[i] = nx[1];
     }
 
+    // the ink and the brightness encoding:
+    //   strokeStyle  the streak color - white on the black land (white over
+    //                the white ocean is invisible by design); a mid grey or
+    //                a tint would read on both surfaces
+    //   lineWidth    1px here; Canvas2D accepts 2-3 for bolder ribbons
+    //   lineCap      'round' softens the streak tips; 'butt' squares them
+    //   globalAlpha  the brightness floor..ceiling across the buckets
+    //                (0.55 = calmest wind, 1.0 = fastest); raise the floor
+    //                to see calm regions, drop the ceiling to dim the layer
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1;
     ctx.lineCap = 'round';
