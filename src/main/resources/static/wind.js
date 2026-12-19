@@ -28,6 +28,7 @@ var statusEl = document.getElementById('status');
 var outline = null;
 var grid = null;
 var cells = [];
+var arrowsVisible = true;
 
 // White ocean first, then trace + fill every outline feature black (the land).
 // `path` is a D3 geoPath bound to ctx - it does the ring-building for us.
@@ -99,7 +100,17 @@ function render() {
   var projection = d3.geoAlbers().fitExtent([[0, 0], [W, H]], outline);
   var path = d3.geoPath(projection, ctx);
   drawLand(outline.features, path);
-  return drawWind(cells, projection);
+  return arrowsVisible ? drawWind(cells, projection) : 0;
+}
+
+function statusFor(drawn) {
+  if (!cells.length) {
+    return 'No wind cells yet - the grid seeds in the background (~2 min). '
+      + 'Reload once it has warmed.';
+  }
+  return arrowsVisible
+    ? drawn + ' of ' + cells.length + ' wind cells drawn (fetched once).'
+    : 'arrows hidden; ' + cells.length + ' wind cells (fetched once).';
 }
 
 // Dynamic sizing: match the drawing buffer to the canvas's CSS box (capped
@@ -122,6 +133,15 @@ window.addEventListener('resize', function () {
   resizeTimer = setTimeout(resize, 150);   // debounce the redraw storm
 });
 
+// the arrows toggle re-renders the map layer only; particles keep flowing
+var arrowsBox = document.getElementById('show-arrows');
+if (arrowsBox) {
+  arrowsBox.addEventListener('change', function () {
+    arrowsVisible = arrowsBox.checked;
+    statusEl.textContent = statusFor(render());
+  });
+}
+
 function main() {
   Promise.all([
     fetch('/us-outline.json').then(function (r) { return r.json(); }),
@@ -135,10 +155,7 @@ function main() {
     if (window.onWindMapReady) {
       window.onWindMapReady({ cells: cells, outline: outline, grid: grid });
     }
-    statusEl.textContent = cells.length
-      ? drawn + ' of ' + cells.length + ' wind cells drawn (fetched once).'
-      : 'No wind cells yet - the grid seeds in the background (~2 min). '
-        + 'Reload once it has warmed.';
+    statusEl.textContent = statusFor(drawn);
   }).catch(function (e) {
     statusEl.textContent = 'Could not load data: ' + e;
   });

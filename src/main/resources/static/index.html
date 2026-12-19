@@ -21,6 +21,11 @@
       max-width: 1200px;
       aspect-ratio: 960 / 500;
     }
+    #toggle-label {
+      font-size: 0.85rem;
+      color: #555555;
+      margin: 0 0 0.4rem;
+    }
     #map-wrap { position: relative; }
     #particles {
       position: absolute;
@@ -42,6 +47,9 @@
   <div id="map-wrap">
     <canvas id="map" width="960" height="500"></canvas>
   </div>
+  <label id="toggle-label">
+    <input type="checkbox" id="show-arrows" checked> show bearing arrows
+  </label>
   <div id="status">loading&hellip;</div>
   <!-- D3 (d3-geo) from CDN: traces the GeoJSON land + projects the wind arrows -->
   <script src="https://d3js.org/d3.v7.min.js"></script>
