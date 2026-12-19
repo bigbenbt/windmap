@@ -21,6 +21,13 @@
       max-width: 1200px;
       aspect-ratio: 960 / 500;
     }
+    #map-wrap { position: relative; }
+    #particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
     #status {
       color: #555555;
       font-size: 0.85rem;
@@ -32,10 +39,13 @@
 </head>
 <body>
   <h1>Wind Map</h1>
-  <canvas id="map" width="960" height="500"></canvas>
+  <div id="map-wrap">
+    <canvas id="map" width="960" height="500"></canvas>
+  </div>
   <div id="status">loading&hellip;</div>
   <!-- D3 (d3-geo) from CDN: traces the GeoJSON land + projects the wind arrows -->
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="wind.js"></script>
+  <script src="particles.js"></script>
 </body>
 </html>

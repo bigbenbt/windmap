@@ -26,6 +26,7 @@ var statusEl = document.getElementById('status');
 
 // Fetched ONCE; every resize re-renders from this cache (no re-fetch).
 var outline = null;
+var grid = null;
 var cells = [];
 
 // White ocean first, then trace + fill every outline feature black (the land).
@@ -108,7 +109,11 @@ function resize() {
   if (!w) return 0;
   canvas.width = Math.round(w);
   canvas.height = Math.round(w * 500 / 960);
-  return render();
+  var drawn = render();
+  // particles.js (part 3) reseats its layer against the new size; no-op
+  // until it has started
+  if (window.onWindMapResize) window.onWindMapResize();
+  return drawn;
 }
 
 var resizeTimer = null;
@@ -123,8 +128,13 @@ function main() {
     fetch('/api/wind').then(function (r) { return r.json(); })
   ]).then(function (results) {
     outline = results[0];
+    grid = (results[1] && results[1].grid) || null;
     cells = (results[1] && results[1].cells) || [];
     var drawn = resize();                  // size the buffer, then draw
+    // hand the data to the particle layer (part 3), if present
+    if (window.onWindMapReady) {
+      window.onWindMapReady({ cells: cells, outline: outline, grid: grid });
+    }
     statusEl.textContent = cells.length
       ? drawn + ' of ' + cells.length + ' wind cells drawn (fetched once).'
       : 'No wind cells yet - the grid seeds in the background (~2 min). '
