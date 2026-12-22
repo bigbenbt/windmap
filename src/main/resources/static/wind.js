@@ -28,8 +28,6 @@
 
 var canvas = document.getElementById('map');
 var ctx = canvas.getContext('2d');
-var statusEl = document.getElementById('status');
-
 // Fetched ONCE; every resize re-renders from this cache (no re-fetch).
 var outline = null;
 var grid = null;
@@ -38,7 +36,7 @@ var cells = [];
 // White ocean first, then trace + fill every outline feature black (the land).
 // `path` is a D3 geoPath bound to ctx - it does the ring-building for us.
 function drawLand(features, path) {
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#111111'; //this is the line that controls the background color.
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#000000';
   for (var i = 0; i < features.length; i++) {
@@ -57,14 +55,6 @@ function render() {
   var projection = d3.geoAlbers().fitExtent([[0, 0], [W, H]], outline);
   var path = d3.geoPath(projection, ctx);
   drawLand(outline.features, path);
-}
-
-function statusFor() {
-  if (!cells.length) {
-    return 'No wind cells yet - the grid seeds in the background (~2 min). '
-      + 'Reload once it has warmed.';
-  }
-  return cells.length + ' wind cells (fetched once).';
 }
 
 // Dynamic sizing: match the drawing buffer to the canvas's CSS box (the
@@ -106,7 +96,6 @@ function main() {
     if (window.onWindMapReady) {
       window.onWindMapReady({ cells: cells, outline: outline, grid: grid });
     }
-    statusEl.textContent = statusFor();
   }).catch(function (e) {
     statusEl.textContent = 'Could not load data: ' + e;
   });
