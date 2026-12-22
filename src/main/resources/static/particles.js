@@ -41,7 +41,7 @@
   // can follow individually. 5000 stays smooth at 60fps in Canvas2D; the
   // engine starts to struggle somewhere around 20-30k, which is the point
   // where WebGL would earn its keep.
-  var COUNT = 5000;
+  var COUNT = 2000;
 
   // Particle lifetimes in seconds. Each particle is born with a random age
   // budget between these two and respawns when it expires. Longer = longer
@@ -54,14 +54,14 @@
   // ~10-40 mph, which would take MINUTES to cross a state on this map, so
   // every velocity is multiplied by this before it moves a particle. 1 =
   // geographic truth (nearly still); 4 = a readable flow; 10+ = a storm.
-  var TIME_SCALE = 4;
+  var TIME_SCALE = 6;
 
   // Trail length. Each frame dissolves the previous frame toward transparent
   // by this fraction, so a streak's tail dies to near-invisible in roughly
   // 30-40 frames (~half a second at 60fps). 0 = trails never fade (a
   // permanent smear of everywhere the flow has been); 0.5+ = tails blink out
   // almost instantly and you mostly see dots.
-  var FADE = 0.08;
+  var FADE = 0.04;
 
   // Sanity clamp on the frame delta (seconds). Does not change the look in
   // normal use - it stops a backgrounded tab (where the delta can jump to
@@ -79,7 +79,7 @@
   // quantized into. Particles are grouped per bucket so a frame strokes a
   // handful of paths instead of COUNT individual ones - a performance
   // encoding. More buckets = finer brightness steps, same visual ceiling.
-  var BUCKETS = 8;
+  var BUCKETS = 16;
 
   var mapCanvas = null;
   var ctx = null;
