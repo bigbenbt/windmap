@@ -1,7 +1,7 @@
 // Wind Map - Part 3: the particle flow layer (Canvas2D).
 //
-// The map canvas (wind.js) draws the static art: black land on a white ocean
-// plus the bearing arrows. This layer sits on top of it in its own canvas and
+// The map canvas (wind.js) draws the static art: black land on a white ocean.
+// This layer sits on top of it in its own canvas and
 // advects thousands of particles across the wind field, leaving fading trails
 // - the flow-field look. White streaks; brighter = faster wind.
 //
