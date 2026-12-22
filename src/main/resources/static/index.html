@@ -6,6 +6,7 @@
   <style>
     body {
       margin: 0;
+      height: 100vh;
       background: #ffffff;
       color: #111111;
       font-family: system-ui, -apple-system, sans-serif;
@@ -13,25 +14,27 @@
       flex-direction: column;
       align-items: center;
     }
-    h1 { font-weight: 400; font-size: 1.2rem; margin: 1.2rem 0 0.4rem; }
+    h1 { font-weight: 400; font-size: 1.2rem; margin: 0.8rem 0 0.2rem; }
     canvas {
       display: block;
-      margin: 0.4rem 0;
-      width: 100%;
-      max-width: 1200px;
-      aspect-ratio: 960 / 500;
-    }
-    #map-wrap { position: relative; }
-    #particles {
       position: absolute;
       top: 0;
       left: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
     }
+    /* the wrap takes every pixel the header/status do not */
+    #map-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+    }
+    #particles { pointer-events: none; }
     #status {
       color: #555555;
       font-size: 0.85rem;
-      margin: 0 0 1.2rem;
+      margin: 0.3rem 0 0.6rem;
       max-width: 900px;
       text-align: center;
     }

@@ -16,8 +16,11 @@
 //     wide at 45N) and warps high-latitude shapes such as Maine.
 //
 // Design notes (step 2 scope + 2b + 3):
-//   - DYNAMIC canvas: CSS-capped width with a fixed 960:500 aspect; the
-//     drawing buffer re-fits and everything re-renders on resize.
+//   - DYNAMIC canvas: fills the viewport (the stylesheet gives it every
+//     pixel minus header/status); the buffer re-fits and everything
+//     re-renders on resize. The projection letterboxes the land inside
+//     whatever box it gets, so the ocean fills the screen at any window
+//     shape while the land keeps true proportions, centered.
 //   - the wind is the particle flow layer (particles.js); this file draws
 //     the land only.
 //   - data is FETCHED ONCE (no polling / re-fetch); resizing re-renders
@@ -64,18 +67,20 @@ function statusFor() {
   return cells.length + ' wind cells (fetched once).';
 }
 
-// Dynamic sizing: match the drawing buffer to the canvas's CSS box (capped
-// width, fixed 960:500 aspect from the stylesheet), then re-render.
+// Dynamic sizing: match the drawing buffer to the canvas's CSS box (the
+// stylesheet gives it the whole viewport minus header/status), then
+// re-render. Both dimensions come from the box, so the map fills the
+// screen at any window shape; the projection letterboxes the land inside.
 function resize() {
   var w = canvas.clientWidth;
-  if (!w) return 0;
+  var h = canvas.clientHeight;
+  if (!w || !h) return;
   canvas.width = Math.round(w);
-  canvas.height = Math.round(w * 500 / 960);
-  var drawn = render();
+  canvas.height = Math.round(h);
+  render();
   // particles.js (part 3) reseats its layer against the new size; no-op
   // until it has started
   if (window.onWindMapResize) window.onWindMapResize();
-  return drawn;
 }
 
 var resizeTimer = null;
@@ -83,6 +88,10 @@ window.addEventListener('resize', function () {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(resize, 150);   // debounce the redraw storm
 });
+
+// size the buffer to the viewport before the fetch resolves, so there is
+// no stretched first frame (render() no-ops until the outline exists)
+resize();
 
 function main() {
   Promise.all([
