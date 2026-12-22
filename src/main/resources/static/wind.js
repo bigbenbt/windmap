@@ -96,8 +96,6 @@ function main() {
     if (window.onWindMapReady) {
       window.onWindMapReady({ cells: cells, outline: outline, grid: grid });
     }
-  }).catch(function (e) {
-    statusEl.textContent = 'Could not load data: ' + e;
   });
 }
 
