@@ -47,8 +47,8 @@
   // budget between these two and respawns when it expires. Longer = longer
   // streaks before they restart and less frequent respawning; shorter =
   // shorter streaks and a flickerier, more restlessly refreshing picture.
-  var LIFE_MIN = 4;
-  var LIFE_MAX = 10;
+  var LIFE_MIN = 2;
+  var LIFE_MAX = 6;
 
   // How many times faster than reality the wind blows. Real winds here are
   // ~10-40 mph, which would take MINUTES to cross a state on this map, so
